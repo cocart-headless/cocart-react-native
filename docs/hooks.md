@@ -292,6 +292,10 @@ const {
   updateSubscriptionPaymentMethod,
   resubscribe,
   cancelResubscribe,
+  getPaymentMethods,
+  addPaymentMethod,
+  deletePaymentMethod,
+  setDefaultPaymentMethod,
   requestOrderWithdrawal,
 } = useAccount();
 ```
@@ -320,6 +324,9 @@ const {
 | `setSubscriptionAutoRenew` | `(id: number, enabled: boolean) => Promise<Response>` | Turn automatic renewal on or off |
 | `updateSubscriptionPaymentMethod` | `(id: number, data: AccountSubscriptionPaymentMethodInput) => Promise<CheckoutResult>` | Change the renewal payment method, to a saved card (`token_id`) or a new one (`payment_data`); a new card may need 3D Secure ([details](account.md#changing-a-subscriptions-payment-method)) |
 | `resubscribe` / `cancelResubscribe` | `(id: number) => Promise<Response>` | Put an ended subscription's items in the cart, or undo it |
+| `getPaymentMethods` | `() => Promise<Response<SavedPaymentMethods>>` | The customer's saved payment methods, for every gateway, as a list |
+| `addPaymentMethod` | `(data: AccountAddPaymentMethodInput) => Promise<CheckoutResult>` | Save a payment method without an order; a card may need 3D Secure ([details](account.md#add-a-payment-method)) |
+| `deletePaymentMethod` / `setDefaultPaymentMethod` | `(id: number) => Promise<Response<SavedPaymentMethodUpdate>>` | Delete a saved payment method, or make it the default |
 | `requestOrderWithdrawal` | `(data: OrderWithdrawalInput) => Promise<Response>` | Submit an order withdrawal request |
 
 See the [Account API](account.md) guide for full usage examples.

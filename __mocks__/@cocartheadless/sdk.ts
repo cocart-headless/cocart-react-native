@@ -26,6 +26,10 @@ const mockAccountResource = {
   updateSubscriptionPaymentMethod: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
   resubscribe: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
   cancelResubscribe: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
+  getPaymentMethods: jest.fn().mockResolvedValue({ toObject: () => ([]) }),
+  addPaymentMethod: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
+  deletePaymentMethod: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
+  setDefaultPaymentMethod: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
   requestOrderWithdrawal: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
 };
 

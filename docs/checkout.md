@@ -211,7 +211,7 @@ The payment methods for this cart, in the order the store lists them:
 const { methods, savedCards, loading } = usePaymentMethods();
 
 methods?.map((method) => method.title);
-// each: id, title, description, supports ({ tokenization, subscriptions… } as true/false), saved_tokens
+// each: id, title, description, supports ({ tokenization, add_payment_method, subscriptions… } as true/false), saved_tokens
 ```
 
 ## Placing the Order
@@ -235,6 +235,7 @@ methods?.map((method) => method.title);
 | Charge a new WooPayments card | `wcpay-payment-method` | The payment method ID |
 | Charge a saved card | `wc-{gateway}-payment-token` | The saved card's `id` |
 | Save the new card for later | `wc-{gateway}-new-payment-method` | `true` |
+| Charge a new card with WooCommerce Authorize.Net (CIM) | `wc-authorize-net-cim-credit-card-payment-nonce`, `-payment-descriptor`, `-last-four`, `-card-type`, `-expiry` | The payment nonce and descriptor from Authorize.Net's Accept SDK (not a WordPress nonce; it works once, for 15 minutes), and the card's last four digits, type (`visa`) and expiry (`12/30`) |
 
 `payment_data` carries what the gateway's SDK gives you (a payment method ID, a saved card's ID), never card numbers or CVCs: those go from the gateway's own fields straight to the gateway.
 
@@ -264,16 +265,17 @@ if (result.isComplete) {
 
 | Property | Meaning |
 |---|---|
-| `code` | `result.code`: `'order_placed'`, `'action_required'`, `'payment_pending'`, `'payment_failed'`, `'payment_method_changed'` (a subscription), or another string (`PaymentResultCode`) |
-| `isComplete` | `true` for `order_placed` (or `payment_method_changed`) with nothing left to do: paid, free, or held for review or offline payment. `orderStatus` says which (`processing`, `on-hold`…) |
+| `code` | `result.code`: `'order_placed'`, `'action_required'`, `'payment_pending'`, `'payment_failed'`, `'payment_method_changed'` (a subscription), `'payment_method_added'` (a saved payment method), or another string (`PaymentResultCode`) |
+| `isComplete` | `true` for `order_placed`, `payment_method_changed` or `payment_method_added` with nothing left to do: paid, free, or held for review or offline payment. `orderStatus` says which (`processing`, `on-hold`…) |
 | `isAwaitingPayment` | `true` for `order_placed` with an action: the order is placed, but the customer still pays ([Cash App Pay, WeChat Pay and vouchers](#cash-app-pay-wechat-pay-and-vouchers)) |
 | `needsConfirmation` | `true` for `action_required` with a `clientSecret`: the card needs an in-app step |
 | `needsRedirect` | `true` for `action_required` with an off-site address: the payment needs an off-site step |
 | `isPending` | `true` for `payment_pending`: the gateway hasn't confirmed the payment yet |
 | `isFailed` | `true` for `payment_failed` |
-| `object` | `'order'`, or `'subscription'` after a subscription's payment method change |
+| `object` | `'order'`, `'subscription'` after a subscription's payment method change, or `'saved_payment_method'` after adding one |
 | `orderId`, `orderKey`, `orderNumber`, `orderStatus` | The order: its `id`, `key`, `number` and `status.code` |
 | `subscriptionId` | The subscription, when `object` is `'subscription'` |
+| `paymentMethodId` | The saved payment method's ID, when the document is one. Not set until it is saved |
 | `redirectUrl` | The off-site step, or the order-received page. Only ever an `https` or `http` address: anything else in the response (a `javascript:` URL, another app's link) is left out |
 | `clientSecret`, `intentType` | For [3D Secure in the app](#3d-secure-in-the-app) and `isAwaitingPayment` |
 | `paymentMethodType` | For `isAwaitingPayment`: `cashapp`, `wechat_pay`, `boleto`, `oxxo` or `multibanco` |
@@ -384,6 +386,10 @@ savedCards.map((card) => (
 ```
 
 Pay with one with `payment_data: { 'wc-stripe-payment-token': card.id }`. To save a new card, add `'wc-stripe-new-payment-method': true`.
+
+The order and the saved payment method must both be the logged-in customer's. Otherwise the payment fails (`payment_failed`), also when paying an unpaid order with its key.
+
+To list, add or delete them, or choose the default, without an order, see [Saved Payment Methods](account.md#saved-payment-methods).
 
 ## The Thank-You Screen
 

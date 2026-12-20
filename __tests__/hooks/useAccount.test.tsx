@@ -42,6 +42,10 @@ describe('useAccount', () => {
       updateSubscriptionPaymentMethod: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
       resubscribe: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
       cancelResubscribe: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
+      getPaymentMethods: jest.fn().mockResolvedValue({ toObject: () => ([]) }),
+      addPaymentMethod: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
+      deletePaymentMethod: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
+      setDefaultPaymentMethod: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
       requestOrderWithdrawal: jest.fn().mockResolvedValue({ toObject: () => ({}) }),
       ...overrides,
     };
@@ -146,6 +150,10 @@ describe('useAccount', () => {
     ['updateSubscriptionPaymentMethod', [512, { payment_method: 'stripe', token_id: 7 }]],
     ['resubscribe', [512]],
     ['cancelResubscribe', [512]],
+    ['getPaymentMethods', []],
+    ['addPaymentMethod', [{ payment_method: 'stripe', payment_data: { 'wc-stripe-payment-method': 'pm_card_visa' }, is_default: true }]],
+    ['deletePaymentMethod', [42]],
+    ['setDefaultPaymentMethod', [42]],
     ['requestOrderWithdrawal', [{ first_name: 'Jane', order_number: '1042' }]],
   ] as [string, unknown[]][])('%s delegates to client.account()', async (name, args) => {
     const resource = makeAccountResource() as Record<string, jest.Mock>;

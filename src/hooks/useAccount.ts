@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useCoCart } from './useCoCart';
 import type {
   AccountUpdateInput, AccountChangePasswordInput, AccountOrdersParams, AccountSubscriptionsParams,
-  AccountAddressUpdateInput, AccountSubscriptionPaymentMethodInput, DocumentParams,
+  AccountAddPaymentMethodInput, AccountAddressUpdateInput, AccountSubscriptionPaymentMethodInput, DocumentParams,
   OrderWithdrawalInput, RegisterCustomerInput,
 } from '@cocartheadless/sdk';
 
@@ -137,6 +137,28 @@ export function useAccount() {
     [client],
   );
 
+  /** The customer's saved payment methods, for every gateway, as a list. */
+  const getPaymentMethods = useCallback(
+    () => client.account().getPaymentMethods(),
+    [client],
+  );
+
+  /** Save a payment method without an order. Returns a `CheckoutResult`, since a card may need 3D Secure. */
+  const addPaymentMethod = useCallback(
+    (data: AccountAddPaymentMethodInput) => client.account().addPaymentMethod(data),
+    [client],
+  );
+
+  const deletePaymentMethod = useCallback(
+    (id: number) => client.account().deletePaymentMethod(id),
+    [client],
+  );
+
+  const setDefaultPaymentMethod = useCallback(
+    (id: number) => client.account().setDefaultPaymentMethod(id),
+    [client],
+  );
+
   /** Submit an order withdrawal request. Doesn't need the customer logged in. */
   const requestOrderWithdrawal = useCallback(
     (data: OrderWithdrawalInput) => client.account().requestOrderWithdrawal(data),
@@ -169,6 +191,10 @@ export function useAccount() {
     updateSubscriptionPaymentMethod,
     resubscribe,
     cancelResubscribe,
+    getPaymentMethods,
+    addPaymentMethod,
+    deletePaymentMethod,
+    setDefaultPaymentMethod,
     requestOrderWithdrawal,
   };
 }
